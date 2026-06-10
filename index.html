@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriLink</title>
+  <style>
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: Arial, sans-serif; background:#f0f4f0; }
+
+    /* Header */
+    .header {
+      background:#2d7a2d; color:white;
+      padding:15px; text-align:center;
+    }
+    .header h1 { font-size:24px; }
+    .header p  { font-size:12px; opacity:0.8; }
+
+    /* Nav Tabs */
+    .nav {
+      display:flex; background:#1a5c1a;
+      overflow-x:auto;
+    }
+    .nav button {
+      flex:1; padding:12px 8px;
+      background:none; border:none;
+      color:white; font-size:12px;
+      cursor:pointer; min-width:80px;
+    }
+    .nav button.active { background:#2d7a2d; border-bottom:3px solid #ffcc00; }
+
+    /* Pages */
+    .page { display:none; padding:15px; }
+    .page.active { display:block; }
+
+    /* Cards */
+    .card {
+      background:white; border-radius:10px;
+      padding:15px; margin-bottom:12px;
+      box-shadow:0 2px 5px rgba(0,0,0,0.1);
+    }
+    .card h3 { color:#2d7a2d; margin-bottom:5px; }
+
+    /* Price Badge */
+    .price-badge {
+      background:#e8f5e9; color:#2d7a2d;
+      padding:5px 10px; border-radius:20px;
+      font-weight:bold; display:inline-block;
+    }
+
+    /* Form */
+    input, select, textarea {
+      width:100%; padding:10px;
+      border:1px solid #ddd; border-radius:8px;
+      margin:8px 0; font-size:14px;
+    }
+    .btn {
+      background:#2d7a2d; color:white;
+      border:none; padding:12px;
+      border-radius:8px; width:100%;
+      font-size:16px; cursor:pointer;
+    }
+    .btn:active { background:#1a5c1a; }
+    .btn-red { background:#c0392b; }
+
+    /* Alert */
+    .alert {
+      background:#fff3cd; border-left:4px solid #ffcc00;
+      padding:10px; border-radius:5px;
+      margin-bottom:10px; font-size:13px;
+    }
+
+    /* Scheme link */
+    .scheme-link {
+      color:#2d7a2d; text-decoration:none;
+      font-size:13px; font-weight:bold;
+    }
+
+    /* Chat */
+    .chat-box {
+      height:300px; overflow-y:auto;
+      background:#e5ddd5; padding:10px;
+      border-radius:10px; margin-bottom:10px;
+    }
+    .chat-msg {
+      background:white; padding:8px 12px;
+      border-radius:10px; margin-bottom:8px;
+      max-width:80%; font-size:13px;
+    }
+    .chat-msg.me {
+      background:#dcf8c6; margin-left:auto;
+    }
+    .chat-input-row {
+      display:flex; gap:8px;
+    }
+    .chat-input-row input { margin:0; flex:1; }
+    .chat-input-row button {
+      background:#2d7a2d; color:white;
+      border:none; border-radius:8px;
+      padding:10px 15px; cursor:pointer;
+    }
+
+    /* Voice button */
+    .voice-btn {
+      background:#e74c3c; color:white;
+      border:none; border-radius:50%;
+      width:60px; height:60px;
+      font-size:24px; cursor:pointer;
+      display:block; margin:10px auto;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="header">
+  <h1>🌾 AgriLink</h1>
+  <p>Connecting Farmers to Local Buyers</p>
+</div>
+
+<!-- Navigation -->
+<div class="nav">
+  <button class="active" onclick="showPage('prices')">📊 Prices</button>
+  <button onclick="showPage('buy')">🛒 Buy</button>
+  <button onclick="showPage('sell')">💰 Sell</button>
+  <button onclick="showPage('schemes')">🏛️ Schemes</button>
+  <button onclick="showPage('chat')">💬 Chat</button>
+</div>
+
+<!-- PAGE 1: Market Prices -->
+<div id="prices" class="page active">
+  <div class="alert">📍 Local Market Prices — Updated Today</div>
+  <div id="priceList">Loading prices...</div>
+</div>
+
+<!-- PAGE 2: Buy Crops -->
+<div id="buy" class="page">
+  <h2 style="margin-bottom:10px;">🛒 Available Crops</h2>
+  <div id="buyList"><p>No crops listed yet.</p></div>
+</div>
+
+<!-- PAGE 3: Sell Crops -->
+<div id="sell" class="page">
+  <div class="card">
+    <h3>📦 List Your Crop for Sale</h3>
+    <input type="text" id="cropName" placeholder="Crop Name (e.g. Tomato)">
+    <input type="number" id="cropQty" placeholder="Quantity (kg)">
+    <input type="number" id="cropPrice" placeholder="Your Price (₹ per kg)">
+    <input type="text" id="farmerName" placeholder="Your Name">
+    <input type="tel" id="farmerPhone" placeholder="Phone Number">
+    <button class="btn" onclick="sellCrop()">List for Sale</button>
+    <p id="sellMsg" style="color:green; margin-top:8px;"></p>
+  </div>
+</div>
+
+<!-- PAGE 4: Government Schemes -->
+<div id="schemes" class="page">
+  <h2 style="margin-bottom:10px;">🏛️ Government Schemes</h2>
+  <div id="schemeList">Loading...</div>
+</div>
+
+<!-- PAGE 5: Community Chat -->
+<div id="chat" class="page">
+  <div class="card">
+    <h3>💬 Farmer Community Chat</h3>
+    <p style="font-size:12px; color:gray;">Tamil / English supported</p>
+  </div>
+
+  <!-- Voice Input Button -->
+  <button class="voice-btn" onclick="startVoice()" title="Speak in Tamil/English">🎙️</button>
+  <p style="text-align:center; font-size:12px; color:gray;">Tap mic to speak</p>
+
+  <div class="chat-box" id="chatBox">
+    <div class="chat-msg">
+      <b>AgriLink Bot:</b> வணக்கம்! நான் உங்களுக்கு எப்படி உதவலாம்? (Hello! How can I help you?)
+    </div>
+  </div>
+  <div class="chat-input-row">
+    <input type="text" id="chatInput" placeholder="Type in Tamil or English...">
+    <button onclick="sendChat()">Send</button>
+  </div>
+</div>
+
+<script>
+  const API = 'http://const API ='http://10.13.226.110:5000/api';
+
+  // ── Show/Hide Pages ──────────────────────────
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+
+    if (id === 'prices')  loadPrices();
+    if (id === 'buy')     loadBuy();
+    if (id === 'schemes') loadSchemes();
+  }
+
+  // ── Market Prices ────────────────────────────
+  async function loadPrices() {
+    try {
+      const res  = await fetch(`${API}/prices`);
+      const data = await res.json();
+      let html = '';
+      for (const [crop, info] of Object.entries(data)) {
+        html += `
+          <div class="card">
+            <h3>🌿 ${crop}</h3>
+            <span class="price-badge">₹ ${info.price} / ${info.unit}</span>
+          </div>`;
+      }
+      document.getElementById('priceList').innerHTML = html;
+    } catch {
+      document.getElementById('priceList').innerHTML =
+        '<p style="color:red;">Could not load prices. Make sure backend is running.</p>';
+    }
+  }
+
+  // ── Sell Crop ────────────────────────────────
+  async function sellCrop() {
+    const crop = {
+      name:    document.getElementById('cropName').value,
+      qty:     document.getElementById('cropQty').value,
+      price:   document.getElementById('cropPrice').value,
+      farmer:  document.getElementById('farmerName').value,
+      phone:   document.getElementById('farmerPhone').value
+    };
+    if (!crop.name || !crop.qty || !crop.price) {
+      alert('Please fill all fields!'); return;
+    }
+    try {
+      const res = await fetch(`${API}/sell`, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(crop)
+      });
+      const data = await res.json();
+      document.getElementById('sellMsg').textContent = '✅ ' + data.message;
+    } catch {
+      document.getElementById('sellMsg').textContent = '❌ Error. Is backend running?';
+    }
+  }
+
+  // ── Buy Crops ────────────────────────────────
+  async function loadBuy() {
+    try {
+      const res  = await fetch(`${API}/buy`);
+      const data = await res.json();
+      if (data.length === 0) {
+        document.getElementById('buyList').innerHTML = '<p>No crops listed yet.</p>';
+        return;
+      }
+      let html = '';
+      data.forEach(c => {
+        html += `
+          <div class="card">
+            <h3>🌿 ${c.name}</h3>
+            <p>Qty: ${c.qty} kg &nbsp;|&nbsp; Price: ₹${c.price}/kg</p>
+            <p>Farmer: ${c.farmer}</p>
+            <p><a href="tel:${c.phone}" class="scheme-link">📞 Call ${c.phone}</a></p>
+          </div>`;
+      });
+      document.getElementById('buyList').innerHTML = html;
+    } catch {
+      document.getElementById('buyList').innerHTML = '<p style="color:red;">Backend not connected.</p>';
+    }
+  }
+
+  // ── Schemes ──────────────────────────────────
+  async function loadSchemes() {
+    try {
+      const res  = await fetch(`${API}/schemes`);
+      const data = await res.json();
+      let html = '';
+      data.forEach(s => {
+        html += `
+          <div class="card">
+            <h3>📋 ${s.name}</h3>
+            <p style="font-size:13px; color:#555; margin:5px 0;">${s.description}</p>
+            <a href="${s.link}" target="_blank" class="scheme-link">🔗 Apply Now</a>
+          </div>`;
+      });
+      document.getElementById('schemeList').innerHTML = html;
+    } catch {
+      document.getElementById('schemeList').innerHTML = '<p style="color:red;">Error loading schemes.</p>';
+    }
+  }
+
+  // ── Chat ─────────────────────────────────────
+  const chatResponses = {
+    "price":    "Today's tomato price is ₹30/kg, banana ₹40/kg.",
+    "விலை":     "இன்று தக்காளி விலை ₹30/கிலோ.",
+    "scheme":   "Check PM Fasal Bima Yojana for crop insurance!",
+    "loan":     "NABARD offers low-interest farm loans. Visit nabard.org",
+    "weather":  "Check weather at mausam.imd.gov.in for your area.",
+    "default":  "I can help with prices, schemes, loans, and weather. What do you need?"
+  };
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const text  = input.value.trim();
+    if (!text) return;
+
+    addChatMsg(text, true);
+    input.value = '';
+
+    setTimeout(() => {
+      let reply = chatResponses.default;
+      for (const [key, val] of Object.entries(chatResponses)) {
+        if (text.toLowerCase().includes(key)) { reply = val; break; }
+      }
+      addChatMsg('🤖 AgriLink Bot: ' + reply, false);
+    }, 500);
+  }
+
+  function addChatMsg(text, isMe) {
+    const box = document.getElementById('chatBox');
+    const div = document.createElement('div');
+    div.className = 'chat-msg' + (isMe ? ' me' : '');
+    div.textContent = text;
+    box.appendChild(div);
+    box.scrollTop = box.scrollHeight;
+  }
+
+  // ── Voice Input (Tamil/English) ───────────────
+  function startVoice() {
+    if (!('webkitSpeechRecognition' in window)) {
+      alert('Voice not supported in this browser. Try Chrome.'); return;
+    }
+    const recog = new webkitSpeechRecognition();
+    recog.lang = 'ta-IN'; // Tamil
+    recog.onresult = (e) => {
+      document.getElementById('chatInput').value = e.results[0][0].transcript;
+    };
+    recog.start();
+  }
+
+  // Load prices on start
+  loadPrices();
+</script>
+</body>
+</html>
